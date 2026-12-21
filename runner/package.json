@@ -1,0 +1,14 @@
+{
+  "name": "my-ai-hub-local-sd-runner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Authenticated local stable-diffusion.cpp runner for My AI Hub ImageBuilder",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
