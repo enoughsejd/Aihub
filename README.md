@@ -1,3 +1,37 @@
-# My AI Hub — Image Studio validation
+# My AI Hub — ImageBuilder module
 
-GitHub Actions checks PHP and JavaScript syntax. The plugin source archive must be committed before the validation can pass. Full integration tests for Groq, SVG rendering, Canvas, and PNG/WebP export require the plugin source and configured service credentials.
+This repository currently contains a standalone local SVG builder foundation.
+It is deliberately independent of Groq and all external image APIs.
+
+## Local SVG generation
+
+Load `src/ImageBuilder/LocalSvgBuilder.php` and call:
+
+```php
+$builder = new \\MyAIHub\\ImageBuilder\\LocalSvgBuilder();
+$svg = $builder->build([
+    'width' => 1200,
+    'height' => 1200,
+    'palette' => 'sunset',
+    'title' => 'Campaign concept',
+    'subtitle' => 'Generated on this site',
+    'motif' => 'sun', // sun, circle, mountain
+]);
+```
+
+The builder returns SVG markup only. It performs no network requests, reads no API
+keys, and escapes user-provided text. Dimensions are limited to 64–4096 pixels.
+
+Available palettes: sunset, ocean, forest, mono.
+
+## Test
+
+```sh
+php -d zend.assertions=1 -d assert.exception=1 tests/standalone/local-svg-builder.test.php
+```
+
+## Integration boundary
+
+This is a foundation module, not yet wired into the WordPress admin UI or the
+existing My AI Hub plugin. Photorealistic image generation remains a separate
+provider-backed feature; an SVG illustration is not presented as a photograph.
