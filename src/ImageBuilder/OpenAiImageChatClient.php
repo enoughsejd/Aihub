@@ -14,7 +14,7 @@ final class OpenAiImageChatClient
     private string $responseModel;
     private string $imageModel;
 
-    public function __construct(string $apiKey, string $responseModel = 'gpt-6.3-astra', string $imageModel = 'gpt-image-2.5-sunburst')
+    public function __construct(string $apiKey, string $responseModel = 'gpt-6.3-astra', string $imageModel = 'gpt-image-2.6-sunburst')
     {
         $this->apiKey = trim($apiKey);
         $this->responseModel = trim($responseModel);
@@ -89,8 +89,9 @@ final class OpenAiImageChatClient
         }
         $binary = $image !== '' ? base64_decode($image, true) : false;
         if (!is_string($binary) || $binary === '' || strlen($binary) > 25 * 1024 * 1024
-            || !in_array(substr($binary, 0, 8), ["\x89PNG\r\n\x1a\n", "\xff\xd8\xff\xe0\x00\x10JFIF"], true)
-                && substr($binary, 0, 3) !== "\xff\xd8\xff") {
+            || (substr($binary, 0, 8) !== "\x89PNG\r\n\x1a\n"
+                && substr($binary, 0, 3) !== "\xff\xd8\xff"
+                && !(substr($binary, 0, 4) === 'RIFF' && substr($binary, 8, 4) === 'WEBP'))) {
             return new \WP_Error('my_ai_hub_openai_no_image', 'OpenAI-svaret innehöll ingen giltig bild. Kontrollera modellåtkomst och API-inställningar.', ['status' => 502]);
         }
 
