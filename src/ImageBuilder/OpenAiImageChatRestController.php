@@ -20,7 +20,7 @@ final class OpenAiImageChatRestController
         register_rest_route('my-ai-hub/v1', '/image-chat', [
             'methods' => 'POST',
             'callback' => [$this, 'generate'],
-            'permission_callback' => static fn (): bool => current_user_can('upload_files'),
+            'permission_callback' => static fn (): bool => current_user_can('manage_options'),
         ]);
     }
 
