@@ -118,11 +118,11 @@ final class LocalSdCppRestController
         return array_merge($result, ['attachment_id' => $attachmentId, 'image_url' => $imageUrl]);
     }
 
-    private function client(): LocalSdCppClient|\\WP_Error
+    private function client(): LocalSdCppClient|\WP_Error
     {
         $url = (string) (defined('MY_AI_HUB_LOCAL_SD_CPP_URL') ? MY_AI_HUB_LOCAL_SD_CPP_URL : '');
         if ($url === '') {
-            return new \\WP_Error('my_ai_hub_sd_cpp_not_configured', 'Local sd.cpp runner är inte konfigurerad.', ['status' => 503]);
+            return new \WP_Error('my_ai_hub_sd_cpp_not_configured', 'Local sd.cpp runner är inte konfigurerad.', ['status' => 503]);
         }
         try {
             return new LocalSdCppClient(
@@ -130,8 +130,8 @@ final class LocalSdCppRestController
                 (string) (defined('MY_AI_HUB_LOCAL_SD_CPP_TOKEN') ? MY_AI_HUB_LOCAL_SD_CPP_TOKEN : ''),
                 30
             );
-        } catch (\\InvalidArgumentException $exception) {
-            return new \\WP_Error('my_ai_hub_sd_cpp_bad_config', $exception->getMessage(), ['status' => 503]);
+        } catch (\InvalidArgumentException $exception) {
+            return new \WP_Error('my_ai_hub_sd_cpp_bad_config', $exception->getMessage(), ['status' => 503]);
         }
     }
 
