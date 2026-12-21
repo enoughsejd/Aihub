@@ -17,10 +17,10 @@ jobs:
               count=$((count + 1))
             done < <(find . -type f -name '*.php' -not -path './.git/*' -print0)
             if [ "$count" -eq 0 ]; then
-              echo "No PHP source files found yet; PHP lint will run when plugin source is added."
-            else
-              echo "Validated $count PHP file(s)."
+              echo "No PHP source files found."
+              exit 1
             fi
+            echo "Validated $count PHP file(s)."
       - run:
           name: Validate JavaScript syntax
           command: |
@@ -30,11 +30,11 @@ jobs:
               node --check "$file"
               count=$((count + 1))
             done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
-            if [ "$count" -eq 0 ]; then
-              echo "No JavaScript source files found yet; JS validation will run when source is added."
-            else
-              echo "Validated $count JavaScript file(s)."
-            fi
+            echo "Validated $count JavaScript file(s)."
+      - run:
+          name: Run standalone ImageBuilder tests
+          command: |
+            php -d zend.assertions=1 -d assert.exception=1 tests/standalone/local-svg-builder.test.php
       - run:
           name: Run PHPUnit when configured
           command: |
@@ -44,7 +44,7 @@ jobs:
               composer install --no-interaction --prefer-dist
               vendor/bin/phpunit
             else
-              echo "No PHPUnit configuration found; skipping automated PHP tests."
+              echo "No PHPUnit configuration found; skipping PHPUnit."
             fi
 
 workflows:
