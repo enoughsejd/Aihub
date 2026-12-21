@@ -75,6 +75,6 @@ Library and responds with `image_url` and `attachment_id`.
 - The browser currently retains the active response ID for the current page session;
   this initial version does not persist chat history across reloads.
 - Reference-image upload UI, Groq prompt enhancement, local-engine selection in
-  the same chat, and rate/budget controls are not yet implemented.
+  the same chat, persistent chat history, and rate/budget controls are not yet implemented.
 - The chat screen is a module, not a standalone installable plugin ZIP: the main
   plugin bootstrap is absent from this repository and must load the three classes.
