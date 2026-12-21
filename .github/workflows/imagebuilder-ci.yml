@@ -21,15 +21,13 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.2'
           coverage: none
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: npm
-          cache-dependency-path: runner/package-lock.json
 
       - name: PHP syntax
         shell: bash
@@ -46,17 +44,14 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          count=0
           while IFS= read -r -d '' file; do
             node --check "$file"
-            count=$((count + 1))
           done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
 
       - name: Runner syntax and tests
         run: |
           node --check runner/server.mjs
           cd runner
-          npm ci
           npm test
 
       - name: Standalone PHP tests
