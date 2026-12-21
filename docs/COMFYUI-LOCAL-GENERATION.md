@@ -65,3 +65,38 @@ screen or a finished end-to-end UI integration. This repository currently has
 no complete plugin bootstrap/admin application to attach them to. The live
 ComfyUI URL, authentication method, API workflow JSON, and GPU host are
 deployment-specific and must be configured before generation can run.
+
+## WordPress REST endpoints
+
+A REST controller is provided in `src/ImageBuilder/ComfyUiRestController.php`.
+Load the three ImageBuilder classes and register the controller from the main
+plugin bootstrap:
+
+```php
+require_once __DIR__ . '/src/ImageBuilder/ComfyUiWorkflow.php';
+require_once __DIR__ . '/src/ImageBuilder/ComfyUiClient.php';
+require_once __DIR__ . '/src/ImageBuilder/ComfyUiRestController.php';
+(new \\MyAIHub\\ImageBuilder\\ComfyUiRestController())->register();
+```
+
+Configure these constants in `wp-config.php` (the workflow is the JSON exported
+from ComfyUI using **Save (API Format)**):
+
+```php
+define('MY_AI_HUB_COMFYUI_URL', 'https://your-private-comfyui-host');
+define('MY_AI_HUB_COMFYUI_TOKEN', 'replace-with-your-proxy-token');
+define('MY_AI_HUB_COMFYUI_PROMPT_NODE', '6');
+define('MY_AI_HUB_COMFYUI_PROMPT_INPUT', 'text');
+define('MY_AI_HUB_COMFYUI_WORKFLOW_JSON', file_get_contents(__DIR__ . '/comfyui-api-workflow.json'));
+```
+
+Authenticated WordPress users with the `upload_files` capability can POST a
+JSON body containing `prompt` to `/wp-json/my-ai-hub/v1/comfyui/generate`.
+The response includes a `prompt_id` and `status_url`. Poll that URL until it
+returns `status: completed`; the controller validates PNG/JPEG/WebP output and
+saves it to the WordPress Media Library. WordPress REST cookie authentication
+requires the standard `X-WP-Nonce` header in browser requests.
+
+The REST controller is a backend integration component. The existing repository
+still has no plugin bootstrap or ImageBuilder admin screen, so the require/register
+step and the frontend Generate/poll UI must be connected in the full plugin.
