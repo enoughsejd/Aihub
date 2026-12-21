@@ -127,3 +127,22 @@ The existing repository still does not contain the complete plugin bootstrap or
 ImageBuilder admin JavaScript, so the two PHP files need to be loaded by the full
 plugin and the UI needs to call these endpoints before this becomes a user-facing
 Generate button.
+
+The optional Tools → **My AI Hub ImageBuilder** screen is implemented in
+`src/ImageBuilder/LocalSdCppAdminPage.php` and
+`assets/js/local-image-builder.js`. Register it from the main plugin bootstrap
+alongside the REST controller:
+
+```php
+require_once __DIR__ . '/src/ImageBuilder/LocalSdCppClient.php';
+require_once __DIR__ . '/src/ImageBuilder/LocalSdCppRestController.php';
+require_once __DIR__ . '/src/ImageBuilder/LocalSdCppAdminPage.php';
+
+(new \\MyAIHub\\ImageBuilder\\LocalSdCppRestController())->register();
+(new \\MyAIHub\\ImageBuilder\\LocalSdCppAdminPage())->register();
+```
+
+The screen lists installed models, applies each model's default step/CFG values,
+submits a prompt, polls the job, and displays the PNG saved in the Media Library.
+It is a separate Tools page until the full plugin's actual admin menu/bootstrap
+is available for a native submenu integration.
