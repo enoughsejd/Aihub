@@ -37,7 +37,8 @@ final class LocalSdCppRestController
 
     public function models(): mixed
     {
-        return $this->client()->models();
+        $client = $this->client();
+        return is_wp_error($client) ? $client : $client->models();
     }
 
     public function createJob(\WP_REST_Request $request): mixed
@@ -56,7 +57,11 @@ final class LocalSdCppRestController
             'cfg_scale' => (float) ($request->get_param('cfg_scale') ?? 7),
             'seed' => (int) ($request->get_param('seed') ?? -1),
         ];
-        $result = $this->client()->createJob($payload);
+        $client = $this->client();
+        if (is_wp_error($client)) {
+            return $client;
+        }
+        $result = $client->createJob($payload);
         if (is_wp_error($result)) {
             return $result;
         }
@@ -73,7 +78,11 @@ final class LocalSdCppRestController
     public function job(\WP_REST_Request $request): mixed
     {
         $jobId = (string) $request['job_id'];
-        $result = $this->client()->job($jobId);
+        $client = $this->client();
+        if (is_wp_error($client)) {
+            return $client;
+        }
+        $result = $client->job($jobId);
         if (is_wp_error($result)) {
             return $result;
         }
@@ -89,7 +98,7 @@ final class LocalSdCppRestController
             ]);
         }
 
-        $binary = $this->client()->image($jobId);
+        $binary = $client->image($jobId);
         if (is_wp_error($binary)) {
             return $binary;
         }
@@ -109,13 +118,21 @@ final class LocalSdCppRestController
         return array_merge($result, ['attachment_id' => $attachmentId, 'image_url' => $imageUrl]);
     }
 
-    private function client(): LocalSdCppClient
+    private function client(): LocalSdCppClient|\\WP_Error
     {
-        return new LocalSdCppClient(
-            (string) (defined('MY_AI_HUB_LOCAL_SD_CPP_URL') ? MY_AI_HUB_LOCAL_SD_CPP_URL : ''),
-            (string) (defined('MY_AI_HUB_LOCAL_SD_CPP_TOKEN') ? MY_AI_HUB_LOCAL_SD_CPP_TOKEN : ''),
-            30
-        );
+        $url = (string) (defined('MY_AI_HUB_LOCAL_SD_CPP_URL') ? MY_AI_HUB_LOCAL_SD_CPP_URL : '');
+        if ($url === '') {
+            return new \\WP_Error('my_ai_hub_sd_cpp_not_configured', 'Local sd.cpp runner är inte konfigurerad.', ['status' => 503]);
+        }
+        try {
+            return new LocalSdCppClient(
+                $url,
+                (string) (defined('MY_AI_HUB_LOCAL_SD_CPP_TOKEN') ? MY_AI_HUB_LOCAL_SD_CPP_TOKEN : ''),
+                30
+            );
+        } catch (\\InvalidArgumentException $exception) {
+            return new \\WP_Error('my_ai_hub_sd_cpp_bad_config', $exception->getMessage(), ['status' => 503]);
+        }
     }
 
     private function savePng(string $binary): int|\WP_Error
