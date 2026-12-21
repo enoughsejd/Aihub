@@ -123,8 +123,7 @@ export function createRunnerServer(config = {}) {
             return sendJson(res, 200, { status: 'ok', engine: 'stable-diffusion.cpp', busy: Boolean(activeJob) });
         }
         if (req.method === 'GET' && url.pathname === '/v1/models') {
-            const available = models.filter((m) => fs.isFileSync ? false : true);
-            return sendJson(res, 200, { models: available.map(({ id, name, file, steps, cfgScale }) => ({
+            return sendJson(res, 200, { models: models.map(({ id, name, file, steps, cfgScale }) => ({
                 id, name, installed: fs.existsSync(path.join(modelsDir, file)), steps, cfg_scale: cfgScale,
             })) });
         }
