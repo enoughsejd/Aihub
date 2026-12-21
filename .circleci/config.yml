@@ -32,6 +32,9 @@ jobs:
             done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
             echo "Validated $count JavaScript file(s)."
       - run:
+          name: Validate local runner JavaScript syntax
+          command: node --check runner/server.mjs
+      - run:
           name: Test local sd.cpp runner
           command: |
             cd runner
