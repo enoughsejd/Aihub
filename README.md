@@ -1,50 +1,53 @@
-# My AI Hub — ImageBuilder module
+# My AI Hub – ImageBuilder
 
-This repository currently contains a standalone local SVG builder foundation.
-It is deliberately independent of Groq and all external image APIs.
+A WordPress plugin package for conversational image generation and optional
+self-hosted image-generation integrations.
 
-## Local SVG generation
+## Install
 
-Load `src/ImageBuilder/LocalSvgBuilder.php` and call:
+1. Download the repository as a ZIP (or use the ZIP artifact produced by the
+   GitHub Actions workflow once packaging is enabled).
+2. In WordPress, open **Plugins → Add New Plugin → Upload Plugin**.
+3. Upload the ZIP and activate **My AI Hub – ImageBuilder**.
+4. Open **Tools → My AI Hub – Image Chat** and configure your OpenAI API key.
+
+The plugin bootstrap is `my-ai-hub.php`. It loads the ImageBuilder classes and
+registers the OpenAI chat, optional ComfyUI REST bridge, and optional local
+sd.cpp integration. No Composer autoloader is required.
+
+## OpenAI conversational image generation
+
+The admin chat uses the OpenAI Responses API with its image-generation tool.
+Follow-up prompts reuse the previous response ID to iterate on an image.
+Generated images are validated and saved to the WordPress Media Library.
+
+Configure the API key in `wp-config.php` (recommended):
 
 ```php
-$builder = new \\MyAIHub\\ImageBuilder\\LocalSvgBuilder();
-$svg = $builder->build([
-    'width' => 1200,
-    'height' => 1200,
-    'palette' => 'sunset',
-    'title' => 'Campaign concept',
-    'subtitle' => 'Generated on this site',
-    'motif' => 'sun', // sun, circle, mountain
-]);
+define('MY_AI_HUB_OPENAI_API_KEY', 'your-secret-api-key');
 ```
 
-The builder returns SVG markup only. It performs no network requests, reads no API
-keys, and escapes user-provided text. Dimensions are limited to 64–4096 pixels.
+You can also configure the key and model IDs under **Tools → My AI Hub – Image
+Chat → OpenAI settings**. The key stays server-side and is never sent to the
+browser. OpenAI API usage is billed separately.
 
-Available palettes: sunset, ocean, forest, mono.
+See [Image Chat documentation](docs/IMAGE-CHAT.md).
 
-## Test
+## Optional self-hosted providers
 
-```sh
-php -d zend.assertions=1 -d assert.exception=1 tests/standalone/local-svg-builder.test.php
-```
+- [ComfyUI integration](docs/COMFYUI-LOCAL-GENERATION.md)
+- [Local sd.cpp runner](runner/README.md)
 
-## Integration boundary
+These integrations are optional and remain inactive until their server settings
+are configured. They are not required for OpenAI image generation.
 
-This is a foundation module, not yet wired into the WordPress admin UI or the
-existing My AI Hub plugin. Photorealistic image generation can use a self-hosted
-ComfyUI server; see [Local ComfyUI generation](docs/COMFYUI-LOCAL-GENERATION.md).
-The ComfyUI client/workflow helpers and the new local sd.cpp runner are integration
-building blocks, not yet a complete admin screen or end-to-end UI. See
-[Local sd.cpp runner](runner/README.md) for running an open-source image model on
-your own GPU machine. An SVG illustration is not presented as a photograph.
+## Local SVG builder
 
-## Conversational OpenAI image generation
+`src/ImageBuilder/LocalSvgBuilder.php` can produce standalone SVG artwork
+without network requests or API keys. It is a simple illustration builder, not
+a photorealistic image generator.
 
-A WordPress admin chat module is available in
-[`docs/IMAGE-CHAT.md`](docs/IMAGE-CHAT.md). It uses the OpenAI Responses API
-image-generation tool, supports follow-up image edits using the previous response
-ID, and saves generated images to the WordPress Media Library. It is an integration
-module and must be loaded by the complete plugin bootstrap; this repository does
-not currently contain that main plugin file. OpenAI API usage is billed separately.
+## Tests
+
+GitHub Actions runs PHP syntax checks, JavaScript syntax checks, the local
+runner's Node tests, and standalone PHP tests on pushes and pull requests.
