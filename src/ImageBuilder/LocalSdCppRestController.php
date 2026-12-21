@@ -53,10 +53,14 @@ final class LocalSdCppRestController
             'negative_prompt' => sanitize_textarea_field((string) $request->get_param('negative_prompt')),
             'width' => absint($request->get_param('width') ?: 1024),
             'height' => absint($request->get_param('height') ?: 1024),
-            'steps' => absint($request->get_param('steps') ?: 25),
-            'cfg_scale' => (float) ($request->get_param('cfg_scale') ?? 7),
             'seed' => (int) ($request->get_param('seed') ?? -1),
         ];
+        if ($request->get_param('steps') !== null) {
+            $payload['steps'] = absint($request->get_param('steps'));
+        }
+        if ($request->get_param('cfg_scale') !== null) {
+            $payload['cfg_scale'] = (float) $request->get_param('cfg_scale');
+        }
         $client = $this->client();
         if (is_wp_error($client)) {
             return $client;
