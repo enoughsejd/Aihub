@@ -14,7 +14,7 @@ final class OpenAiImageChatClient
     private string $responseModel;
     private string $imageModel;
 
-    public function __construct(string $apiKey, string $responseModel = 'gpt-6.3-astra', string $imageModel = 'gpt-image-2.6-sunburst')
+    public function __construct(string $apiKey, string $responseModel = 'gpt-6.3-astra', string $imageModel = 'gpt-image-2.5-sunburst')
     {
         $this->apiKey = trim($apiKey);
         $this->responseModel = trim($responseModel);
