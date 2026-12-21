@@ -84,11 +84,11 @@ own output directory.
 ## WordPress integration
 
 The existing `src/ImageBuilder/ComfyUi*` classes provide a ComfyUI backend.
-This runner is a second, sd.cpp-based local engine. The WordPress REST adapter
-and admin UI still need to be wired into the full My AI Hub plugin bootstrap.
-The current `Aihub` repository contains integration building blocks, not the
-complete production plugin, so this service cannot become a working WP button
-until those files are integrated into the full plugin.
+This runner is a second, sd.cpp-based local engine. The WordPress REST adapter and a minimal Tools → My AI Hub ImageBuilder admin
+screen are implemented in this repository. They still need to be loaded and
+registered by the full My AI Hub plugin bootstrap. The current `Aihub` repository
+does not contain the complete production plugin, so these additions are not yet
+a standalone installable plugin ZIP.
 
 ## Tests
 
@@ -123,10 +123,9 @@ The adapter registers authenticated WordPress REST endpoints:
 
 A completed job is fetched as PNG and saved to the WordPress Media Library.
 Browser calls to the WordPress REST API must use the normal WordPress REST nonce.
-The existing repository still does not contain the complete plugin bootstrap or
-ImageBuilder admin JavaScript, so the two PHP files need to be loaded by the full
-plugin and the UI needs to call these endpoints before this becomes a user-facing
-Generate button.
+The existing repository still does not contain the complete plugin bootstrap.
+Load the client, REST controller, and admin page classes using the registration
+instructions below; the admin JavaScript already calls these REST endpoints.
 
 The optional Tools → **My AI Hub ImageBuilder** screen is implemented in
 `src/ImageBuilder/LocalSdCppAdminPage.php` and
