@@ -33,5 +33,7 @@ php -d zend.assertions=1 -d assert.exception=1 tests/standalone/local-svg-builde
 ## Integration boundary
 
 This is a foundation module, not yet wired into the WordPress admin UI or the
-existing My AI Hub plugin. Photorealistic image generation remains a separate
-provider-backed feature; an SVG illustration is not presented as a photograph.
+existing My AI Hub plugin. Photorealistic image generation can use a self-hosted
+ComfyUI server; see [Local ComfyUI generation](docs/COMFYUI-LOCAL-GENERATION.md).
+The ComfyUI client/workflow helpers are integration building blocks, not yet a
+complete admin screen or end-to-end UI. An SVG illustration is not presented as a photograph.
