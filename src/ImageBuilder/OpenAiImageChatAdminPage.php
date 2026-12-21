@@ -46,7 +46,7 @@ final class OpenAiImageChatAdminPage
         $this->pageHook = (string) add_management_page(
             'My AI Hub – Image Chat',
             'My AI Hub – Image Chat',
-            'upload_files',
+            'manage_options',
             'my-ai-hub-image-chat',
             [$this, 'render']
         );
@@ -74,7 +74,7 @@ final class OpenAiImageChatAdminPage
 
     public function render(): void
     {
-        if (!current_user_can('upload_files')) {
+        if (!current_user_can('manage_options')) {
             wp_die(esc_html__('Du saknar behörighet att använda bildchatten.', 'my-ai-hub'));
         }
         $configuredByConstant = defined('MY_AI_HUB_OPENAI_API_KEY') && MY_AI_HUB_OPENAI_API_KEY !== '';
