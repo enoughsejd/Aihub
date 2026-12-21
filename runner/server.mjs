@@ -4,6 +4,18 @@ import fs from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
 
+// Read a simple local .env file without adding a runtime dependency.
+const envFile = path.resolve(process.cwd(), '.env');
+if (fs.existsSync(envFile)) {
+    for (const line of fs.readFileSync(envFile, 'utf8').split(/\\r?\\n/)) {
+        const match = line.match(/^\\s*([A-Za-z_][A-Za-z0-9_]*)\\s*=\\s*(.*?)\\s*$/);
+        if (!match || Object.prototype.hasOwnProperty.call(process.env, match[1])) continue;
+        let value = match[2];
+        if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+        process.env[match[1]] = value;
+    }
+}
+
 const MAX_BODY = 24 * 1024;
 const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
