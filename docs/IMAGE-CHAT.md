@@ -8,26 +8,18 @@ validated and imported into the WordPress Media Library.
 
 ## Requirements
 
-- WordPress with REST API and Media Library enabled.
-- PHP 8.0+.
+- WordPress 6.2 or later.
+- PHP 8.1 or later.
 - An OpenAI API key with access to the selected Responses and GPT Image models.
 - Organization verification may be required by OpenAI.
 - API usage is billed by OpenAI. Local generation remains a separate provider.
 
-## Add the module to the main plugin
+## Installation and activation
 
-This repository currently does not contain the main plugin bootstrap file. Once
-these files are copied into the complete My AI Hub plugin, load and register them
-from its main plugin file:
-
-```php
-require_once __DIR__ . '/src/ImageBuilder/OpenAiImageChatClient.php';
-require_once __DIR__ . '/src/ImageBuilder/OpenAiImageChatRestController.php';
-require_once __DIR__ . '/src/ImageBuilder/OpenAiImageChatAdminPage.php';
-
-(new \\MyAIHub\\ImageBuilder\\OpenAiImageChatRestController())->register();
-(new \\MyAIHub\\ImageBuilder\\OpenAiImageChatAdminPage())->register();
-```
+The repository includes the plugin bootstrap file `my-ai-hub.php`. Install the
+plugin ZIP in WordPress via **Plugins → Add New Plugin → Upload Plugin**, then
+activate **My AI Hub – ImageBuilder**. The bootstrap loads the ImageBuilder
+classes and registers the OpenAI chat screen and REST endpoint.
 
 The page appears under **Tools → My AI Hub – Image Chat**.
 
@@ -50,7 +42,7 @@ current OpenAI documentation before production use.
 
 ## REST API
 
-Authenticated WordPress users with `upload_files` capability can call:
+Authenticated WordPress administrators with `manage_options` can call:
 
 - `POST /wp-json/my-ai-hub/v1/image-chat`
 
@@ -70,11 +62,11 @@ Library and responds with `image_url` and `attachment_id`.
 ## Security and limitations
 
 - API keys stay on the WordPress server.
-- The REST endpoint checks the WordPress REST nonce and `upload_files` capability.
+- The REST endpoint requires an administrator capability and a valid WordPress REST nonce.
 - Prompt length and image MIME type/size are validated.
 - The browser currently retains the active response ID for the current page session;
   this initial version does not persist chat history across reloads.
 - Reference-image upload UI, Groq prompt enhancement, local-engine selection in
   the same chat, persistent chat history, and rate/budget controls are not yet implemented.
-- The chat screen is a module, not a standalone installable plugin ZIP: the main
-  plugin bootstrap is absent from this repository and must load the three classes.
+- Live image generation must still be tested against the target OpenAI project and
+  the deployed WordPress environment.
