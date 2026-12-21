@@ -49,13 +49,13 @@ function my_ai_hub_imagebuilder_init(): void
         }
     }
 
-    (new \\MyAIHub\\ImageBuilder\\OpenAiImageChatRestController())->register();
-    (new \\MyAIHub\\ImageBuilder\\OpenAiImageChatAdminPage())->register();
+    (new \MyAIHub\ImageBuilder\OpenAiImageChatRestController())->register();
+    (new \MyAIHub\ImageBuilder\OpenAiImageChatAdminPage())->register();
 
     // Optional integrations are safe to register even when their providers
     // are not configured; their REST routes return a clear configuration error.
-    (new \\MyAIHub\\ImageBuilder\\ComfyUiRestController())->register();
-    (new \\MyAIHub\\ImageBuilder\\LocalSdCppRestController())->register();
-    (new \\MyAIHub\\ImageBuilder\\LocalSdCppAdminPage())->register();
+    (new \MyAIHub\ImageBuilder\ComfyUiRestController())->register();
+    (new \MyAIHub\ImageBuilder\LocalSdCppRestController())->register();
+    (new \MyAIHub\ImageBuilder\LocalSdCppAdminPage())->register();
 }
 add_action('plugins_loaded', 'my_ai_hub_imagebuilder_init');
