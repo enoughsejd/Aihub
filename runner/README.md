@@ -52,7 +52,7 @@ build. Verify with the upstream project before downloading large weights.
 
 ## API
 
-All endpoints except health require `Authorization: Bearer <token>` when a
+All endpoints, including health, require `Authorization: Bearer <token>` when a
 token is configured.
 
 - `GET /health` — process health.
