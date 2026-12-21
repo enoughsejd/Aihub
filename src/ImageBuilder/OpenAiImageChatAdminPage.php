@@ -36,8 +36,8 @@ final class OpenAiImageChatAdminPage
         ]);
         register_setting('my_ai_hub_image_chat', 'my_ai_hub_openai_image_model', [
             'type' => 'string',
-            'sanitize_callback' => static fn ($value): string => preg_match('/^[a-zA-Z0-9._-]{2,100}$/', (string) $value) ? (string) $value : 'gpt-image-2.6-sunburst',
-            'default' => 'gpt-image-2.6-sunburst',
+            'sanitize_callback' => static fn ($value): string => preg_match('/^[a-zA-Z0-9._-]{2,100}$/', (string) $value) ? (string) $value : 'gpt-image-2.5-sunburst',
+            'default' => 'gpt-image-2.5-sunburst',
         ]);
     }
 
@@ -98,7 +98,7 @@ final class OpenAiImageChatAdminPage
                             </td>
                         </tr>
                         <tr><th scope="row"><label for="my_ai_hub_openai_response_model">Responses-modell</label></th><td><input class="regular-text" id="my_ai_hub_openai_response_model" name="my_ai_hub_openai_response_model" value="<?php echo esc_attr((string) get_option('my_ai_hub_openai_response_model', 'gpt-6.3-astra')); ?>"></td></tr>
-                        <tr><th scope="row"><label for="my_ai_hub_openai_image_model">Bildmodell</label></th><td><input class="regular-text" id="my_ai_hub_openai_image_model" name="my_ai_hub_openai_image_model" value="<?php echo esc_attr((string) get_option('my_ai_hub_openai_image_model', 'gpt-image-2.6-sunburst')); ?>"></td></tr>
+                        <tr><th scope="row"><label for="my_ai_hub_openai_image_model">Bildmodell</label></th><td><input class="regular-text" id="my_ai_hub_openai_image_model" name="my_ai_hub_openai_image_model" value="<?php echo esc_attr((string) get_option('my_ai_hub_openai_image_model', 'gpt-image-2.5-sunburst')); ?>"></td></tr>
                     </table>
                     <?php submit_button('Spara inställningar'); ?>
                 </form>
