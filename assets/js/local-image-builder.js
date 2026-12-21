@@ -43,6 +43,8 @@
             for (const model of models) {
                 const option = document.createElement('option');
                 option.value = model.id;
+                option.dataset.steps = String(model.steps || 25);
+                option.dataset.cfgScale = String(model.cfg_scale ?? 7);
                 option.textContent = model.name + ' (' + model.id + ')';
                 modelSelect.appendChild(option);
             }
@@ -55,6 +57,14 @@
                 setStatus(config.strings.noModels, true);
                 return;
             }
+            const applyModelDefaults = () => {
+                const selected = modelSelect.selectedOptions[0];
+                if (!selected) return;
+                byId('steps').value = selected.dataset.steps || '25';
+                byId('cfg').value = selected.dataset.cfgScale || '7';
+            };
+            modelSelect.addEventListener('change', applyModelDefaults);
+            applyModelDefaults();
             generateButton.disabled = false;
             setStatus('Lokal bildmotor ansluten. ' + models.length + ' modell(er) installerade.', false);
         } catch (error) {
