@@ -1,0 +1,53 @@
+version: 2.1
+
+jobs:
+  validate:
+    docker:
+      - image: cimg/php:8.3-node
+    working_directory: ~/project
+    steps:
+      - checkout
+      - run:
+          name: Validate PHP syntax
+          command: |
+            set -eu
+            count=0
+            while IFS= read -r -d '' file; do
+              php -l "$file"
+              count=$((count + 1))
+            done < <(find . -type f -name '*.php' -not -path './.git/*' -print0)
+            if [ "$count" -eq 0 ]; then
+              echo "No PHP source files found yet; PHP lint will run when plugin source is added."
+            else
+              echo "Validated $count PHP file(s)."
+            fi
+      - run:
+          name: Validate JavaScript syntax
+          command: |
+            set -eu
+            count=0
+            while IFS= read -r -d '' file; do
+              node --check "$file"
+              count=$((count + 1))
+            done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
+            if [ "$count" -eq 0 ]; then
+              echo "No JavaScript source files found yet; JS validation will run when source is added."
+            else
+              echo "Validated $count JavaScript file(s)."
+            fi
+      - run:
+          name: Run PHPUnit when configured
+          command: |
+            if [ -x vendor/bin/phpunit ]; then
+              vendor/bin/phpunit
+            elif [ -f phpunit.xml ] || [ -f phpunit.xml.dist ]; then
+              composer install --no-interaction --prefer-dist
+              vendor/bin/phpunit
+            else
+              echo "No PHPUnit configuration found; skipping automated PHP tests."
+            fi
+
+workflows:
+  imagebuilder-ci:
+    jobs:
+      - validate
