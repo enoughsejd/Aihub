@@ -1,0 +1,28 @@
+name: WordPress plugin package
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build installable plugin ZIP
+        run: |
+          mkdir -p dist/my-ai-hub
+          cp -r my-ai-hub.php src assets dist/my-ai-hub/
+          cd dist
+          zip -r ../my-ai-hub-wordpress.zip my-ai-hub
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-ai-hub-wordpress
+          path: my-ai-hub-wordpress.zip
+          if-no-files-found: error
+          retention-days: 30
