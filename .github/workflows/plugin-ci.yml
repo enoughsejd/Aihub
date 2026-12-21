@@ -1,0 +1,48 @@
+name: My AI Hub plugin checks
+
+on:
+  push:
+    branches: [main, test/image-studio]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Validate PHP syntax
+        shell: bash
+        run: |
+          mapfile -t files < <(find . -type f -name '*.php' -not -path './vendor/*' -not -path './.git/*')
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No PHP source files found; source upload is required."
+            exit 1
+          fi
+          for file in "${files[@]}"; do php -l "$file"; done
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          mapfile -t files < <(find . -type f -name '*.js' -not -path './node_modules/*' -not -path './vendor/*' -not -path './.git/*')
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No JavaScript source files found; source upload is required."
+            exit 1
+          fi
+          for file in "${files[@]}"; do node --check "$file"; done
