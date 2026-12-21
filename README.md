@@ -35,5 +35,7 @@ php -d zend.assertions=1 -d assert.exception=1 tests/standalone/local-svg-builde
 This is a foundation module, not yet wired into the WordPress admin UI or the
 existing My AI Hub plugin. Photorealistic image generation can use a self-hosted
 ComfyUI server; see [Local ComfyUI generation](docs/COMFYUI-LOCAL-GENERATION.md).
-The ComfyUI client/workflow helpers are integration building blocks, not yet a
-complete admin screen or end-to-end UI. An SVG illustration is not presented as a photograph.
+The ComfyUI client/workflow helpers and the new local sd.cpp runner are integration
+building blocks, not yet a complete admin screen or end-to-end UI. See
+[Local sd.cpp runner](runner/README.md) for running an open-source image model on
+your own GPU machine. An SVG illustration is not presented as a photograph.
