@@ -95,3 +95,35 @@ until those files are integrated into the full plugin.
 ```bash
 npm test
 ```
+
+## Connect the runner from the WordPress plugin
+
+The PHP adapter is in `src/ImageBuilder/LocalSdCppClient.php` and
+`src/ImageBuilder/LocalSdCppRestController.php`. After loading those files from
+the main My AI Hub plugin bootstrap, register the controller:
+
+```php
+require_once __DIR__ . '/src/ImageBuilder/LocalSdCppClient.php';
+require_once __DIR__ . '/src/ImageBuilder/LocalSdCppRestController.php';
+(new \\MyAIHub\\ImageBuilder\\LocalSdCppRestController())->register();
+```
+
+Set the URL reachable **from the WordPress server**, not from the visitor's
+browser, and keep the bearer token out of the database and frontend:
+
+```php
+define('MY_AI_HUB_LOCAL_SD_CPP_URL', 'https://your-private-tunnel.example');
+define('MY_AI_HUB_LOCAL_SD_CPP_TOKEN', 'the-same-long-random-token-as-SD_CPP_TOKEN');
+```
+
+The adapter registers authenticated WordPress REST endpoints:
+- `GET /wp-json/my-ai-hub/v1/local-sd/models`
+- `POST /wp-json/my-ai-hub/v1/local-sd/jobs`
+- `GET /wp-json/my-ai-hub/v1/local-sd/jobs/{uuid}`
+
+A completed job is fetched as PNG and saved to the WordPress Media Library.
+Browser calls to the WordPress REST API must use the normal WordPress REST nonce.
+The existing repository still does not contain the complete plugin bootstrap or
+ImageBuilder admin JavaScript, so the two PHP files need to be loaded by the full
+plugin and the UI needs to call these endpoints before this becomes a user-facing
+Generate button.
