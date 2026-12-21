@@ -32,6 +32,11 @@ jobs:
             done < <(find . -type f -name '*.js' -not -path './.git/*' -print0)
             echo "Validated $count JavaScript file(s)."
       - run:
+          name: Test local sd.cpp runner
+          command: |
+            cd runner
+            npm test
+      - run:
           name: Run standalone ImageBuilder tests
           command: |
             set -eu
