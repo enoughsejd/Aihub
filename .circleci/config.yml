@@ -34,8 +34,14 @@ jobs:
       - run:
           name: Run standalone ImageBuilder tests
           command: |
-            php -d zend.assertions=1 -d assert.exception=1 tests/standalone/local-svg-builder.test.php
-            php -d zend.assertions=1 -d assert.exception=1 tests/standalone/comfyui-workflow.test.php
+            set -eu
+            count=0
+            for file in tests/standalone/*.test.php; do
+              [ -f "$file" ] || continue
+              php -d zend.assertions=1 -d assert.exception=1 "$file"
+              count=$((count + 1))
+            done
+            echo "Ran $count standalone test file(s)."
       - run:
           name: Run PHPUnit when configured
           command: |
