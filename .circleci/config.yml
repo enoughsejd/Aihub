@@ -16,7 +16,7 @@ jobs:
     - run:
         name: Verktyg
         command: |
-          sudo apt-get update && sudo apt-get install -y php-cli php-mysql php-curl php-xml php-mbstring nodejs
+          sudo apt-get update && sudo apt-get install -y php-cli php-mysql php-curl php-xml php-mbstring nodejs php-zip
           curl -sSfo /tmp/wp.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
           sudo install -m 755 /tmp/wp.phar /usr/local/bin/wp
     - run:
