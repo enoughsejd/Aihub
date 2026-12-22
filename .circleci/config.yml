@@ -1,31 +1,57 @@
-# Use the latest 2.1 version of CircleCI pipeline process engine.
-# See: https://circleci.com/docs/reference/configuration-reference/
 version: 2.1
-
-# Define a job to be invoked later in a workflow.
-# See: https://circleci.com/docs/guides/orchestrate/jobs-steps/#jobs-overview & https://circleci.com/docs/reference/configuration-reference/#jobs
 jobs:
-  say-hello:
-    # Specify the execution environment. You can specify an image from Docker Hub or use one of our convenience images from CircleCI's Developer Hub.
-    # See: https://circleci.com/docs/guides/execute/executor-intro/ & https://circleci.com/docs/reference/configuration-reference/#executor-job
+  test:
     docker:
-      # Specify the version you desire here
-      # See: https://circleci.com/developer/images/image/cimg/base
-      - image: cimg/base:current
-
-    # Add steps to the job
-    # See: https://circleci.com/docs/guides/orchestrate/jobs-steps/#steps-overview & https://circleci.com/docs/reference/configuration-reference/#steps
+    - image: cimg/base:current
+    - image: cimg/mysql:8.0
+      environment:
+        MYSQL_ROOT_PASSWORD: root
+        MYSQL_ROOT_HOST: '%'
+        MYSQL_DATABASE: wp
     steps:
-      # Checkout the code as the first step.
-      - checkout
-      - run:
-          name: "Say hello"
-          command: "echo Hello, World!"
-
-# Orchestrate jobs using workflows
-# See: https://circleci.com/docs/guides/orchestrate/workflows/ & https://circleci.com/docs/reference/configuration-reference/#workflows
+    - checkout
+    - run:
+        name: Packa upp pluginet
+        command: unzip -oj mini-ai-hub-0.9.0.zip 'mini-ai-hub/*' -d .
+    - run:
+        name: Verktyg
+        command: |
+          sudo apt-get update && sudo apt-get install -y php-cli php-mysql php-curl php-xml php-mbstring nodejs
+          curl -sSfo /tmp/wp.phar https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          sudo install -m 755 /tmp/wp.phar /usr/local/bin/wp
+    - run:
+        name: Vänta på MySQL
+        command: 'timeout 90 bash -c "until (: </dev/tcp/127.0.0.1/3306) 2>/dev/null; do sleep 2; done"; sleep 5'
+    - run:
+        name: Syntax
+        command: |-
+          php -l mini-ai-hub.php && node --check app.js
+    - run:
+        name: Installera WordPress och aktivera pluginet
+        command: |
+          wp core download --path=/tmp/wp
+          wp config create --path=/tmp/wp --dbname=wp --dbuser=root --dbpass=root --dbhost=127.0.0.1
+          wp core install --path=/tmp/wp --url=http://example.test --title=Test --admin_user=admin --admin_password=test-only --admin_email=a@example.com --skip-email
+          cp -r "$PWD" /tmp/wp/wp-content/plugins/mini-ai-hub
+          wp plugin activate mini-ai-hub --path=/tmp/wp
+    - run:
+        name: Testa sida, sparning och status
+        command: |
+          cat > /tmp/t.php \<<'PHP'
+          <?php
+          require_once ABSPATH . 'wp-admin/includes/admin.php';
+          function ok($c, $m) { echo ($c ? 'OK   ' : 'FEL  ') . $m . "\n"; if (!$c) { exit(1); } }
+          ob_start(); minihub_page(); ok(str_contains(ob_get_clean(), 'mh-send'), 'Adminsidan renderas');
+          $r = new WP_REST_Request('POST', '/minihub/v1/save');
+          $r->set_body_params(['id' => 'test1', 'title' => 'Test', 'm' => [['role' => 'user', 'content' => 'a \\ "b" åäö']]]);
+          ok(rest_do_request($r)->get_status() === 200, 'Chatt sparas');
+          $d = rest_do_request(new WP_REST_Request('GET', '/minihub/v1/state'))->get_data();
+          ok($d['chats'][0]['m'][0]['content'] === 'a \\ "b" åäö', 'Chatt läses oförändrad');
+          wp_set_current_user(0);
+          ok(rest_do_request(new WP_REST_Request('GET', '/minihub/v1/state'))->get_status() === 401, 'Utloggade stoppas');
+          PHP
+          wp eval-file /tmp/t.php --user=admin --path=/tmp/wp
 workflows:
-  say-hello-workflow: # This is the name of the workflow, feel free to change it to better match your workflow.
-    # Inside the workflow, you define the jobs you want to run.
+  test:
     jobs:
-      - say-hello
+    - test
